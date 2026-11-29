@@ -169,7 +169,7 @@ fi
 # n starts at 0). SRM never downloads screenshots for third-party sources, so copy
 # the bundled ones there. drive_info_SRM_1.png becomes screen_0.png.
 if [ "$os_name" = SRM ]; then
-    shots_src="$TARGET_DIR/screenshots"
+    shots_src="$UI_DIR/screenshots"
     shots_dst="/tmp/pkglist.tmp/icon/INST/$PKG_NAME/$SYNOPKG_PKGVER"
     log_message "Screenshot cache: pkgver='$SYNOPKG_PKGVER' dst='$shots_dst'"
     if mkdir -p "$shots_dst" && chmod 777 "$shots_dst"; then
