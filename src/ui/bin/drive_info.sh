@@ -482,6 +482,11 @@ get_drive_health(){
             # warning:: shows in orange/yellow
         #    status="warning::$(txt common status_access_error "Access Error")"
         #    ;;
+        corrupt)
+            # critical:: shows in red
+            # synousbdisk reports a failed USB disk as "corrupt"; synusbdisk shows it as "USB Crashed disk"
+            status="critical::$(txt common status_crashed "Crashed")"
+            ;;
         data_detected)
             # critical:: shows in red
             status="critical::$(txt common status_data_detected "Detected")"

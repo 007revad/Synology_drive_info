@@ -164,6 +164,32 @@ if [ "$os_name" = SRM ]; then
     log_message "srm_package_source.sh install exit=$? output: ${out}"
 fi
 
+# SRM only: Package Center's screenshots come from geticon.cgi, which only serves
+# files already in its cache (/tmp/pkglist.tmp/icon/INST/<pkg>/<ver>/screen_<n>.png,
+# n starts at 0). SRM never downloads screenshots for third-party sources, so copy
+# the bundled ones there. drive_info_SRM_1.png becomes screen_0.png.
+if [ "$os_name" = SRM ]; then
+    shots_src="$TARGET_DIR/screenshots"
+    shots_dst="/tmp/pkglist.tmp/icon/INST/$PKG_NAME/$SYNOPKG_PKGVER"
+    log_message "Screenshot cache: pkgver='$SYNOPKG_PKGVER' dst='$shots_dst'"
+    if mkdir -p "$shots_dst" && chmod 777 "$shots_dst"; then
+        for f in "$shots_src"/*.png; do
+            [ -f "$f" ] || continue
+            n="${f##*_}"; n="${n%.png}"
+            case "$n" in ''|*[!0-9]*) continue ;; esac
+            [ "$n" -ge 1 ] || continue
+            if cp "$f" "$shots_dst/screen_$((n-1)).png" &&
+               chmod 644 "$shots_dst/screen_$((n-1)).png"; then
+                log_message "Copied $(basename "$f") to screen_$((n-1)).png"
+            else
+                log_message "WARNING: failed to copy $f"
+            fi
+        done
+    else
+        log_message "WARNING: could not create $shots_dst"
+    fi
+fi
+
 # Lock down target folder
 # Must be the last command (apart from logging and driveinfo-helper)
 chmod 555 "/var/packages/${PKG_NAME}/target" 2>/dev/null   # Blocks delete/recreate/rename exploit

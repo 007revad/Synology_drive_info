@@ -1,3 +1,7 @@
+v2.5.76
+- Now shows crashed drives' Status as Crashed in red instead of "Unknown (corrupt)" in black.
+- Added screenshots for SRM's package center.
+
 v2.5.75
 - Now shows "Erasing...N%" instead of "Healthy" for drives that are being securely erased.
 
