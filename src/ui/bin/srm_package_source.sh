@@ -13,8 +13,8 @@
 #   release  remove this package's marker only; the feed and patch stay
 #   daemon   check the feed and the Community tab patch once (an SRM update
 #            reboots and restarts the package), then loop filling the
-#            thumbnail cache. Started by start-stop-status
-#   fill     one thumbnail pass, then exit
+#            thumbnail and screenshot caches. Started by start-stop-status
+#   fill     one thumbnail and screenshot pass, then exit
 #   status   print what is in place
 #
 # Several packages can ship this same script. Each one leaves a marker file in
@@ -60,6 +60,10 @@ MARKER_DIR="/usr/syno/etc/packages/007revad_feed_users"
 CACHE_ROOT="/tmp/pkglist.tmp"
 LIST_FILE="${CACHE_ROOT}/otherserver.enu"
 ICON_DIR="${CACHE_ROOT}/icon/AVAIL/OTHER"
+INST_DIR="${CACHE_ROOT}/icon/INST"
+
+# Screenshots bundled in the package: <anything>_<N>.png, N starting at 1
+SHOTS_SRC="/var/packages/${PKG_NAME}/target/ui/screenshots"
 
 LOG_FILE="/var/packages/${PKG_NAME}/etc/source_helper.log"
 FAILED_FILE="/tmp/${PKG_NAME}_source_failed.list"
@@ -286,6 +290,46 @@ fill_icons() {
 }
 
 #--------------------------------------------------------------------
+# Screenshots. Package Center's geticon.cgi only serves files that are already
+# in its cache and never downloads them, and SRM does not fetch screenshots for
+# community packages, so copy the ones bundled in the package to:
+#   <cache>/icon/INST/<package>/<installed version>/screen_<n>.png  (n from 0)
+# drive_info_1.png becomes screen_0.png, drive_info_2.png becomes screen_1.png
+# Files that are already in the cache are left alone, so a pass is cheap.
+#--------------------------------------------------------------------
+fill_screenshots() {
+    [ -d "$SHOTS_SRC" ] || return 0
+    [ -d "${CACHE_ROOT}/icon" ] || return 0
+
+    ver=$(grep '^version=' "/var/packages/${PKG_NAME}/INFO" 2>/dev/null | cut -d'"' -f2)
+    # These become path components, so keep them boring
+    case "$ver" in ""|.*|*[!A-Za-z0-9._+-]*) return 0 ;; esac
+
+    d="${INST_DIR}/${PKG_NAME}/${ver}"
+    for f in "$SHOTS_SRC"/*.png; do
+        [ -f "$f" ] || continue
+        n="${f##*_}"; n="${n%.png}"
+        case "$n" in ''|*[!0-9]*) continue ;; esac
+        [ "$n" -ge 1 ] || continue
+
+        dest="$d/screen_$((n-1)).png"
+        [ -s "$dest" ] && continue
+
+        if ! mkdir -p "$d"; then
+            warn_once shotsdir "screenshots: cannot create $d"
+            return 0
+        fi
+        chmod 777 "$d" 2>/dev/null
+        if cp "$f" "${dest}.part" && chmod 644 "${dest}.part" && mv "${dest}.part" "$dest"; then
+            log "screenshots: $PKG_NAME $ver screen_$((n-1)).png done"
+        else
+            rm -f "${dest}.part"
+            warn_once "shotscopy$n" "screenshots: failed to copy $f"
+        fi
+    done
+}
+
+#--------------------------------------------------------------------
 # Actions
 #--------------------------------------------------------------------
 do_install() {
@@ -356,6 +400,7 @@ do_daemon() {
         retry=0
         [ $((i % 10)) -eq 0 ] && retry=1
         fill_icons "$retry"
+        fill_screenshots
 
         # keep the log small
         if [ $((i % 60)) -eq 59 ] && [ -f "$LOG_FILE" ] && [ "$(wc -c < "$LOG_FILE")" -gt 100000 ]; then
@@ -388,7 +433,7 @@ case "$1" in
     remove)  do_remove ;;
     release) do_release ;;
     daemon)  do_daemon ;;
-    fill)    need_root fill; fill_icons 1 ;;
+    fill)    need_root fill; fill_icons 1; fill_screenshots ;;
     status)  do_status ;;
     *)
         echo "Usage: $0 {install [yes|no]|remove|release|daemon|fill|status}" >&2
