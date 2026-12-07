@@ -109,3 +109,4 @@ volume_size=ボリュームサイズ
 status=ステータス
 size_mb=MiB
 status_disabled=無効
+usb_flash_no_smart=USBフラッシュドライブでは S.M.A.R.T. はサポートされていません

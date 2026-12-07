@@ -269,6 +269,12 @@ not_flash_drive(){
     fi
 }
 
+# Replaces not_flash_drive(). Returns 0 if the drive is a flash drive.
+is_flash_drive(){ 
+    # $1 is /sys/block/sata1 /sys/block/usb1 etc
+    [[ $(cat "${1}/removable") == "1" && $(cat "${1}/capability") == "51" ]]
+}
+
 is_usb(){ 
     # $1 is /dev/sda or /sys/block/sda etc
     if realpath /sys/block/"$(basename "$1")" | grep -q usb; then
@@ -882,10 +888,10 @@ for d in /sys/block/*; do
     case "$(basename "${d}")" in
         sd*|hd*)
             if [[ $d =~ [hs]d[a-z][a-z]?$ ]]; then
-                if is_usb "$d"; then  # Add USB drives except flash drives
-                    if not_flash_drive "$d"; then
+                if is_usb "$d"; then
+                    #if not_flash_drive "$d"; then  # Add USB drives except flash drives
                         usbs+=("$(basename "${d}")")
-                    fi
+                    #fi
                 else
                     drives+=("$(basename "${d}")")  # Add all other drives
                 fi
@@ -908,9 +914,9 @@ for d in /sys/block/*; do
         ;;
         usb*)
             if [[ $d =~ usb[0-9]?[0-9]?$ ]]; then
-                if not_flash_drive "$d"; then
+                #if not_flash_drive "$d"; then  # Add USB drives except flash drives
                     usbs+=("$(basename "${d}")")
-                fi
+                #fi
             fi
         ;;
     esac
@@ -1119,33 +1125,45 @@ if [[ "${#drives[@]}" -gt 0 ]] || [[ "${#nvmes[@]}" -gt 0 ]] ||\
         append_pool_hover
         get_drive_health usb
 
-        # Decide device type (sat/scsi) via detect_dtype()
-        drive_type=$(detect_dtype log)
+        flash=no
+        is_flash_drive "/sys/block/$drive" && flash=yes
 
-        #model=$(cat "/sys/block/$drive/device/model" | xargs)
-        model=$("$smartctl" -i -d "$drive_type" /dev/"$drive" | grep '^Device Model:' | cut -d":" -f2 | xargs)
-        model=$(fixdrivemodel "$model")
+        if [[ $flash == yes ]]; then
+            # smartctl can't read flash drives, so use sysfs and skip the probes
+            model=$(cat "/sys/block/$drive/device/model" 2>/dev/null | xargs)
+            firmware=$(cat "/sys/block/$drive/device/rev" 2>/dev/null | xargs)
+            smr=""
+            serial="-"
+            temp="-"
+        else
+            # Decide device type (sat/scsi) via detect_dtype()
+            drive_type=$(detect_dtype log)
 
-        serial=$(cat "/sys/block/$drive/device/syno_disk_serial" | xargs)
-        if [[ -z "$serial" ]]; then
-            serial=$("$smartctl" -i -d "$drive_type" /dev/"$drive" | grep Serial | cut -d":" -f2 | xargs)
-        fi
-        # SATA/NVMe report "Firmware Version:", SCSI/SAS report "Revision:"
-        firmware=$("$smartctl" -i -d "$drive_type" /dev/"$drive" | awk -F: '/^(Firmware Version|Revision):/ {print $2; exit}' | xargs)
-        if [[ $drive_type == snt* ]]; then
-            # NVMe drive in a USB enclosure. sysfs only has the bridge chip's fake serial
-            nvme_info="$("$smartctl" -i -d "$drive_type" /dev/"$drive" 2>/dev/null)"
-            nvme_model="$(awk -F: '/^Model Number:/ {print $2; exit}' <<< "$nvme_info" | xargs)"
-            nvme_serial="$(awk -F: '/^Serial Number:/ {print $2; exit}' <<< "$nvme_info" | xargs)"
-            nvme_fw="$(awk -F: '/^Firmware Version:/ {print $2; exit}' <<< "$nvme_info" | xargs)"
-            [[ -n $nvme_model ]] && model="$(fixdrivemodel "$nvme_model")"
-            [[ -n $nvme_serial ]] && serial="$nvme_serial"
-            [[ -n $nvme_fw ]] && firmware="$nvme_fw"
+            #model=$(cat "/sys/block/$drive/device/model" | xargs)
+            model=$("$smartctl" -i -d "$drive_type" /dev/"$drive" | grep '^Device Model:' | cut -d":" -f2 | xargs)
+            model=$(fixdrivemodel "$model")
+
+            serial=$(cat "/sys/block/$drive/device/syno_disk_serial" | xargs)
+            if [[ -z "$serial" ]]; then
+                serial=$("$smartctl" -i -d "$drive_type" /dev/"$drive" | grep Serial | cut -d":" -f2 | xargs)
+            fi
+            # SATA/NVMe report "Firmware Version:", SCSI/SAS report "Revision:"
+            firmware=$("$smartctl" -i -d "$drive_type" /dev/"$drive" | awk -F: '/^(Firmware Version|Revision):/ {print $2; exit}' | xargs)
+            if [[ $drive_type == snt* ]]; then
+                # NVMe drive in a USB enclosure. sysfs only has the bridge chip's fake serial
+                nvme_info="$("$smartctl" -i -d "$drive_type" /dev/"$drive" 2>/dev/null)"
+                nvme_model="$(awk -F: '/^Model Number:/ {print $2; exit}' <<< "$nvme_info" | xargs)"
+                nvme_serial="$(awk -F: '/^Serial Number:/ {print $2; exit}' <<< "$nvme_info" | xargs)"
+                nvme_fw="$(awk -F: '/^Firmware Version:/ {print $2; exit}' <<< "$nvme_info" | xargs)"
+                [[ -n $nvme_model ]] && model="$(fixdrivemodel "$nvme_model")"
+                [[ -n $nvme_serial ]] && serial="$nvme_serial"
+                [[ -n $nvme_fw ]] && firmware="$nvme_fw"
+            fi
+            smr=$(check_drive_smr)
+            get_drive_temp
         fi
 
         get_drive_size
-        smr=$(check_drive_smr)
-        get_drive_temp
 
         ids+=("$drive"); nums+=("$drive_num"); locations+=("$location"); models+=("$model"); sizes+=("$size"); smrs+=("$smr"); fws+=("$firmware"); serials+=("$serial"); temps+=("$temp"); statuses+=("$status")
         add_sort_key 5  # USB

@@ -110,3 +110,4 @@ volume_size=Volumegrootte
 status=Status
 size_mb=MiB
 status_disabled=Uitgeschakeld
+usb_flash_no_smart=S.M.A.R.T. wordt niet ondersteund op USB-flashstations

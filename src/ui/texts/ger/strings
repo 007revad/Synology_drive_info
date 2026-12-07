@@ -110,3 +110,4 @@ volume_size=Volume-Größe
 status=Status
 size_mb=MiB
 status_disabled=Deaktiviert
+usb_flash_no_smart=S.M.A.R.T. wird auf USB-Flash-Laufwerken nicht unterstützt

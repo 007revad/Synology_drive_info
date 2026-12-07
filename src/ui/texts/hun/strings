@@ -110,3 +110,4 @@ volume_size=Kötet mérete
 status=Állapot
 size_mb=MiB
 status_disabled=Le van tiltva
+usb_flash_no_smart=A S.M.A.R.T. nem támogatott USB flash meghajtókon

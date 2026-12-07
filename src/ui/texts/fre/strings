@@ -110,3 +110,4 @@ volume_size=Taille du volume
 status=Statut
 size_mb=Mio
 status_disabled=Désactivé
+usb_flash_no_smart=S.M.A.R.T. n'est pas pris en charge sur les clés USB

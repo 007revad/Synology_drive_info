@@ -110,3 +110,4 @@ volume_size=Dimensione volume
 status=Stato
 size_mb=MiB
 status_disabled=Disabilitato
+usb_flash_no_smart=S.M.A.R.T. non è supportato sulle unità flash USB

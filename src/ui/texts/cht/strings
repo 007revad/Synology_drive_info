@@ -110,3 +110,4 @@ volume_size=磁碟區大小
 status=狀態
 size_mb=MiB
 status_disabled=已停用
+usb_flash_no_smart=USB 隨身碟不支援 S.M.A.R.T.

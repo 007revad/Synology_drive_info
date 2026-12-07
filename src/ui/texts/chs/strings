@@ -110,3 +110,4 @@ volume_size=卷大小
 status=状态
 size_mb=MiB
 status_disabled=已停用
+usb_flash_no_smart=USB 闪存盘不支持 S.M.A.R.T.

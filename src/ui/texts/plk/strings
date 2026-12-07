@@ -110,3 +110,4 @@ volume_size=Rozmiar woluminu
 status=Status
 size_mb=MiB
 status_disabled=Wyłączone
+usb_flash_no_smart=S.M.A.R.T. nie jest obsługiwany na pamięciach flash USB

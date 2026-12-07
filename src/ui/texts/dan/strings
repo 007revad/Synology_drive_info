@@ -110,3 +110,4 @@ volume_size=Volumestørrelse
 status=Status
 size_mb=MiB
 status_disabled=Deaktiveret
+usb_flash_no_smart=S.M.A.R.T. understøttes ikke på USB-flashdrev

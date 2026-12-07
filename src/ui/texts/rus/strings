@@ -110,3 +110,4 @@ volume_size=Размер тома
 status=Статус
 size_mb=МиБ
 status_disabled=Отключено
+usb_flash_no_smart=S.M.A.R.T. не поддерживается на USB-флеш-накопителях

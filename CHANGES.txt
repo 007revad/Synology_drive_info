@@ -1,3 +1,6 @@
+v2.5.77
+- Added basic information for USB flash drives. SMART info is not available for USB flash drives.
+
 v2.5.76
 - Now shows crashed drives' Status as Crashed in red instead of "Unknown (corrupt)" in black.
 - Added screenshots for SRM's package center.

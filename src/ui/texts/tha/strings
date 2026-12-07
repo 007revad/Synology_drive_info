@@ -110,3 +110,4 @@ volume_size=ขนาดโวลุ่ม
 status=สถานะ
 size_mb=MiB
 status_disabled=ปิดใช้งานอยู่
+usb_flash_no_smart=ไม่รองรับ S.M.A.R.T. บนแฟลชไดรฟ์ USB

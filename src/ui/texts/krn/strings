@@ -110,3 +110,4 @@ volume_size=볼륨 크기
 status=상태
 size_mb=MiB
 status_disabled=사용 안함
+usb_flash_no_smart=USB 플래시 드라이브에서는 S.M.A.R.T.를 지원하지 않습니다

@@ -114,3 +114,4 @@ volume_size=Volume Size
 status=Status
 size_mb=MiB
 status_disabled=Disabled
+usb_flash_no_smart=S.M.A.R.T. is not supported on USB flash drives

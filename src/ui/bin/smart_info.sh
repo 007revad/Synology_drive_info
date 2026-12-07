@@ -126,6 +126,12 @@ not_flash_drive(){
     fi
 }
 
+# Replaces not_flash_drive(). Returns 0 if the drive is a flash drive.
+is_flash_drive(){ 
+    # $1 is /sys/block/sata1 /sys/block/usb1 etc
+    [[ $(cat "${1}/removable") == "1" && $(cat "${1}/capability") == "51" ]]
+}
+
 is_usb(){ 
     # $1 is /dev/sda or /sys/block/sda etc
     if realpath /sys/block/"$(basename "$1")" | grep -q usb; then
@@ -160,10 +166,10 @@ if options="$(getopt -o adei -l dev:,all,increased,debug -- "$@")"; then
                 case "$(basename "$_devarg")" in
                     sd*|hd*)
                         if [[ $_devarg =~ [hs]d[a-z][a-z]?$ ]]; then
-                            if is_usb "$_devarg"; then  # Add USB drives except flash drives
-                                if not_flash_drive "$_devarg"; then
+                            if is_usb "$_devarg"; then
+                                #if not_flash_drive "$_devarg"; then  # Add USB drives except flash drives
                                     drives=("$(basename "$_devarg")")
-                                fi
+                                #fi
                             else
                                 drives=("$(basename "$_devarg")")  # Add all other drives
                             fi
@@ -186,9 +192,9 @@ if options="$(getopt -o adei -l dev:,all,increased,debug -- "$@")"; then
                     ;;
                     usb*)
                         if [[ $_devarg =~ usb[0-9]?[0-9]?$ ]]; then
-                            if not_flash_drive "$_devarg"; then
+                            #if not_flash_drive "$_devarg"; then  # Add USB drives except flash drives
                                 drives=("$(basename "$_devarg")")
-                            fi
+                            #fi
                         fi
                     ;;
                     *)
@@ -1631,7 +1637,7 @@ if [[ $sch_task == "yes" ]]; then
             sd*|hd*)
                 if [[ $d =~ [hs]d[a-z][a-z]?$ ]]; then
                     if is_usb "$d"; then  # Add USB drives except flash drives
-                        if not_flash_drive "$d"; then
+                        if not_flash_drive "$d"; then  # Add USB drives except flash drives
                             drives+=("$(basename "${d}")")
                         fi
                     else
@@ -1656,7 +1662,7 @@ if [[ $sch_task == "yes" ]]; then
             ;;
             usb*)
                 if [[ $d =~ usb[0-9]?[0-9]?$ ]]; then
-                    if not_flash_drive "$d"; then
+                    if not_flash_drive "$d"; then  # Add USB drives except flash drives
                         drives+=("$(basename "${d}")")
                     fi
                 fi
@@ -1799,6 +1805,20 @@ fi
 for d in "${drives_sorted[@]}"; do
     # Get drive from 'drive num,drive' in $d
     drive="${d#*,}"
+
+    if is_flash_drive "/sys/block/$drive"; then
+        [[ $increased == "yes" ]] && continue   # nothing to compare for flash drives
+        get_drive_num
+        model="$(trim "$(cat "/sys/block/$drive/device/model")")"
+        if [[ -t 1 ]]; then  # Running in terminal
+            echo -e "\n${Cyan}${drive_num}${Off}   $model  /dev/$drive"
+        else
+            echo -e "\n${Cyan}${drive_num}${Off}"
+        fi
+        txt common usb_flash_no_smart "S.M.A.R.T. is not supported on USB flash drives"
+        [[ $sch_task == "yes" ]] && echo -e " \n"
+        continue
+    fi
 
     [[ $debug == "yes" ]] && detect_dtype log >/dev/null
   

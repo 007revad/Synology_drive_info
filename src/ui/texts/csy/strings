@@ -110,3 +110,4 @@ volume_size=Velikost svazku
 status=Stav
 size_mb=MiB
 status_disabled=Zakázáno
+usb_flash_no_smart=USB flash disky nepodporují S.M.A.R.T.

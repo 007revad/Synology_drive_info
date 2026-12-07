@@ -110,3 +110,4 @@ volume_size=Birim Boyutu
 status=Status
 size_mb=MiB
 status_disabled=Etkisiz
+usb_flash_no_smart=S.M.A.R.T., USB flash sürücülerde desteklenmez

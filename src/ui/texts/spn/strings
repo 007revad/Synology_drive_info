@@ -110,3 +110,4 @@ volume_size=Tamaño del volumen
 status=Estado
 size_mb=MiB
 status_disabled=Deshabilitado
+usb_flash_no_smart=S.M.A.R.T. no es compatible con las unidades flash USB
