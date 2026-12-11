@@ -55,8 +55,13 @@ FEEDS_FILE="/usr/syno/etc/packages/feeds"
 JS_FILE="/usr/syno/synoman/webman/modules/PkgManApp/PkgManApp.js"
 MARKER_DIR="/usr/syno/etc/packages/007revad_feed_users"
 
-# Package Center's list and icon cache. /tmp/pkglist.tmp is a symlink to a USB
-# drive on at least one router, so check it exists before writing into it.
+# Package Center's list and icon cache. Package Center makes /tmp/pkglist.tmp
+# itself, and on a router with a USB drive it is a symlink to that drive.
+# NEVER create /tmp/pkglist.tmp here (or mkdir -p a path through it): a real
+# folder in its place stops Package Center making the symlink, and it then
+# never writes otherserver.enu, so icons and screenshots stop working.
+# Only write below it once it exists; [ -d ] follows the symlink, and is false
+# for a dangling one, so the daemon just waits for Package Center to make it.
 CACHE_ROOT="/tmp/pkglist.tmp"
 LIST_FILE="${CACHE_ROOT}/otherserver.enu"
 ICON_DIR="${CACHE_ROOT}/icon/AVAIL/OTHER"
@@ -299,7 +304,10 @@ fill_icons() {
 #--------------------------------------------------------------------
 fill_screenshots() {
     [ -d "$SHOTS_SRC" ] || return 0
-    [ -d "${CACHE_ROOT}/icon" ] || return 0
+    if [ ! -d "$CACHE_ROOT" ]; then
+        warn_once nocache "screenshots: $CACHE_ROOT not made by Package Center yet - waiting"
+        return 0
+    fi
 
     ver=$(grep '^version=' "/var/packages/${PKG_NAME}/INFO" 2>/dev/null | cut -d'"' -f2)
     # These become path components, so keep them boring

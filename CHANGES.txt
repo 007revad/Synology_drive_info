@@ -1,3 +1,6 @@
+v2.5.78
+- Bug fix for SRM's Package Center not showing the package's icons and screenshots after a reboot.
+
 v2.5.77
 - Added basic information for USB flash drives. SMART info is not available for USB flash drives.
 

@@ -20,7 +20,7 @@
                 "desc": "Leave this unchecked and Drive Info changes no SRM system files. Package Center will still show updates for Drive Info on its Update tab."
             },
             {
-                "desc": "If you check the box, after installing, sign out of SRM and sign back in (or press Ctrl+F5) so Package Center shows the Community tab."
+                "desc": "If you check the box, after installing, sign out of SRM and sign back in so Package Center shows the Community tab."
             }
         ]
     }

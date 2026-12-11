@@ -168,11 +168,16 @@ fi
 # files already in its cache (/tmp/pkglist.tmp/icon/INST/<pkg>/<ver>/screen_<n>.png,
 # n starts at 0). SRM never downloads screenshots for third-party sources, so copy
 # the bundled ones there. drive_info_SRM_1.png becomes screen_0.png.
+# Never create /tmp/pkglist.tmp itself: Package Center makes it (a symlink to a
+# USB drive on some routers) and a real folder there breaks its cache. If it
+# isn't there yet the helper daemon copies the screenshots once it is.
 if [ "$os_name" = SRM ]; then
     shots_src="$UI_DIR/screenshots"
     shots_dst="/tmp/pkglist.tmp/icon/INST/$PKG_NAME/$SYNOPKG_PKGVER"
     log_message "Screenshot cache: pkgver='$SYNOPKG_PKGVER' dst='$shots_dst'"
-    if mkdir -p "$shots_dst" && chmod 777 "$shots_dst"; then
+    if [ ! -d /tmp/pkglist.tmp ]; then
+        log_message "Package Center's /tmp/pkglist.tmp does not exist yet - screenshots left to the helper daemon"
+    elif mkdir -p "$shots_dst" && chmod 777 "$shots_dst"; then
         for f in "$shots_src"/*.png; do
             [ -f "$f" ] || continue
             n="${f##*_}"; n="${n%.png}"
