@@ -391,6 +391,24 @@ do_release() {
     return 0
 }
 
+# Older versions (2.5.77 and earlier) could make /tmp/pkglist.tmp as a real folder
+# if they started before Package Center did. Package Center only makes it as a link
+# (to a USB drive or /volume1/@tmp), and a real folder stops it doing so, which
+# breaks its cache until the next reboot. All of the 007revad SRM packages share that
+# one folder, so any of them can remove it. Remove it only when it is a real folder
+# (never a link) that holds nothing except icon/INST and icon/AVAIL with .png files.
+# Package Center makes the link again the next time it needs it.
+srm_pkglist_heal() {
+    [ -d /tmp/pkglist.tmp ] && [ ! -L /tmp/pkglist.tmp ] || return 0
+    [ "$(ls -A /tmp/pkglist.tmp 2>/dev/null)" = "icon" ] || return 0
+    for _e in /tmp/pkglist.tmp/icon/*; do
+        case "${_e##*/}" in INST|AVAIL) ;; *) return 0 ;; esac
+    done
+    [ -z "$(find /tmp/pkglist.tmp/icon ! -type d ! -name '*.png' ! -name '*.png.part' 2>/dev/null)" ] || return 0
+    rm -rf /tmp/pkglist.tmp
+    return 0
+}
+
 do_daemon() {
     need_root daemon
     log "daemon: started (pid $$)"
@@ -407,6 +425,7 @@ do_daemon() {
 
         retry=0
         [ $((i % 10)) -eq 0 ] && retry=1
+        srm_pkglist_heal
         fill_icons "$retry"
         fill_screenshots
 
@@ -441,10 +460,11 @@ case "$1" in
     remove)  do_remove ;;
     release) do_release ;;
     daemon)  do_daemon ;;
-    fill)    need_root fill; fill_icons 1; fill_screenshots ;;
+    fill)    need_root fill; srm_pkglist_heal; fill_icons 1; fill_screenshots ;;
+    heal)    need_root heal; srm_pkglist_heal ;;
     status)  do_status ;;
     *)
-        echo "Usage: $0 {install [yes|no]|remove|release|daemon|fill|status}" >&2
+        echo "Usage: $0 {install [yes|no]|remove|release|daemon|fill|heal|status}" >&2
         exit 1
         ;;
 esac
