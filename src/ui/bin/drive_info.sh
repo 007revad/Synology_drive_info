@@ -272,6 +272,9 @@ not_flash_drive(){
 # Replaces not_flash_drive(). Returns 0 if the drive is a flash drive.
 is_flash_drive(){ 
     # $1 is /sys/block/sata1 /sys/block/usb1 etc
+    # Only USB drives can be flash drives. Some internal SATA HDDs report
+    # removable=1 and capability=51 (hotplug capable) so check it's USB first.
+    is_usb "$1" || return 1
     [[ $(cat "${1}/removable") == "1" && $(cat "${1}/capability") == "51" ]]
 }
 

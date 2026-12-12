@@ -1,3 +1,6 @@
+v2.5.79
+- Bug fix for SATA drives that the kernel reports as removable and hotplug enabled being detected as USB flash drives. Issue #9
+
 v2.5.78
 - Bug fix for SRM's Package Center not showing the package's icons and screenshots after a reboot.
 
