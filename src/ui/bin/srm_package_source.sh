@@ -29,7 +29,7 @@ case "$0" in
 esac
 
 # Get OS name
-os_name=$(/usr/syno/bin/synogetkeyvalue /etc.defaults/synoinfo.conf os_name)
+os_name="$(/usr/syno/bin/synogetkeyvalue /etc.defaults/synoinfo.conf os_name)"
 # Only needed for SRM
 if [ "$os_name" != SRM ]; then
     exit 0
